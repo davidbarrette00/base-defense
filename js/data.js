@@ -1,6 +1,6 @@
 // All content and balance numbers. The battlefield is 9 wide and 16 tall, your side at the bottom. Distances are in those units, times in seconds.
 export const W = 9, H = 16, ROWS = 8, HEARTS = 3, MAXCARDS = 6, CAP = 30;
-export const LINES = { 5: [14.6, 11.7, 8.5, 5.3, 2.1], 6: [14.8, 12.3, 9.7, 7.1, 4.5, 1.9] };
+export const FRONT = { home: 14.7, last: 2, near: 1.85, wide: 4.7 }; // where the first and last trench lie, and how close or far apart two trenches can be
 export const LV = [0, 1, 1.35, 1.8]; // health and damage at level 1, 2, 3
 
 // Cards you can send in during a battle. men: how many arrive. set: fires only when standing still, and waits in the trench while others charge.

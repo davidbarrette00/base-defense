@@ -1,33 +1,14 @@
-# Sandbox Siege
+# Over the Top
 
-Toy soldiers against everything else in the toy box. A base defense roguelike for phones: buy, place, throw, and see how many waves your wall survives.
+A trench war for your phone. Send soldiers to your front trench, hold it, then order everyone over the top to take the next one. Take every trench to capture the sector, and work your way up the map to the enemy Citadel. Lose three battles and the campaign is over, but medals buy new units and training for the next one.
 
-**Play:** https://davidbarrette00.github.io/base-defense/
+Play: https://davidbarrette00.github.io/base-defense/ (add it to the home screen; it works offline).
 
-## Add it to your phone
+Plain JavaScript, no dependencies. `js/data.js` holds every number, `js/engine.js` the rules, `js/view.js` the battlefield, `js/main.js` the screens.
 
-- **iPhone:** open the link in Safari, tap Share, then Add to Home Screen.
-- **Android:** open the link in Chrome, open the menu, then Add to Home screen.
+- `npm start` serves it on port 8080, `npm test` runs the checks.
+- `npm run balance` plays campaigns with poor, average and good bots: `node tools/balance.mjs RUNS LEVEL KIT`.
+- `npm run bake` renders the art from the models in `tools/toys.mjs` (about 4 minutes), `node tools/icons.mjs` the app icons.
+- To release: raise `RELEASE` in `js/version.js`, run `npm run build`, push to `main`.
 
-After the first visit it works offline. Runs and medals are saved on that phone only.
-
-## How it plays
-
-- **Shop between waves.** Soldiers go behind the wall, wire, mines, tar and sandbags on the sand. Two of the same toy stack into a stronger one.
-- **Throw things yourself.** Molotovs, grenades and more recharge during a wave. Fire lights tar.
-- **Tap enemies** to focus fire, and tap a boss while its red ring fills to interrupt it.
-- **Perks and dares.** A perk every few waves, and optional dares for extra cash or medals.
-- **Medals** last between runs and buy new toys, starting squads and a better start.
-
-## Working on it
-
-Plain JavaScript, no dependencies. Content and balance numbers are in `js/data.js`, the rules in `js/engine.js` (no DOM), drawing in `js/view.js`, and the interface in `js/main.js`. The toys are small 3D models in `tools/toys.mjs`, rendered to `art/toys.webp` by `npm run bake`.
-
-```
-npm start          # serve locally
-npm test           # rules and full simulated runs
-npm run balance    # how far poor, average and good players get
-npm run build      # raise RELEASE in js/version.js, then run after every change: stamps sw.js so phones pick up the update
-```
-
-Fonts: Anybody and Figtree, under the SIL Open Font License (see `fonts/`).
+The first version, Sandbox Siege, is in the history before release 2.

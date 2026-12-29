@@ -1,6 +1,6 @@
 # Over the Top
 
-A trench war for your phone. Send soldiers to your front trench, hold it, then order everyone over the top to take the next one. Take every trench to capture the sector, and work your way up the map to the enemy Citadel. Lose three battles and the campaign is over, but medals buy new units and training for the next one.
+A trench war for your phone. Send soldiers to your front trench, hold it, then order everyone over the top to take the next one. The front runs from left to right: drag to look along it, or turn the phone sideways to see all of it. Take every trench to capture the sector, and work your way across the map to the enemy Citadel. Lose three battles and the campaign is over, but medals buy new units and training for the next one.
 
 Play: https://davidbarrette00.github.io/base-defense/ (add it to the home screen; it works offline).
 

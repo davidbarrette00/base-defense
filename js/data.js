@@ -23,7 +23,7 @@ export const SUPPORT = {
   barrage: { n: 'Artillery', cd: 26, rad: 1.5, dmg: 27, shells: 9, shop: 55, w: 7, d: 'Shells an area. Tears up wire and shakes men out of their trenches.' },
   smoke: { n: 'Smoke screen', cd: 21, rad: 1.8, last: 8, shop: 45, w: 7, d: 'Bullets fired into or out of smoke mostly miss. Perfect ahead of a charge.' },
   molotov: { n: 'Molotovs', cd: 20, rad: .95, last: 5, dps: 15, shop: 45, w: 6, d: 'Sets the ground on fire. Nobody can stay in a burning trench.' },
-  strafe: { n: 'Air raid', cd: 32, dmg: 38, rad: .6, lock: 1, shop: 70, w: 5, d: 'A plane bombs a whole trench from left to right.' },
+  strafe: { n: 'Air raid', cd: 32, dmg: 38, rad: .6, lock: 1, shop: 70, w: 5, d: 'A plane bombs a whole trench from end to end.' },
   aid: { n: 'Medical drop', cd: 25, rad: 1.8, heal: .5, lock: 1, shop: 45, w: 5, d: 'Heals your men in an area for half their health.' },
 };
 // Bought once, for the rest of the campaign.

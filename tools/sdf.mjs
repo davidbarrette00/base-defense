@@ -1,4 +1,4 @@
-// A tiny ray marcher for moulded plastic toys. Units: one grid cell = 1, y is up, z points at the viewer.
+// A tiny ray marcher for small models. Units: one grid cell = 1, y is up, z points at the viewer.
 export const V = { sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], norm: a => { const l = Math.hypot(...a) || 1; return a.map(v => v / l); } };
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 
@@ -18,7 +18,7 @@ export const place = (parts, { yaw = 0, pitch = 0, roll = 0, at = [0, 0, 0], siz
 
 /* ---------- rendering ---------- */
 const hex = h => [1, 3, 5].map(i => (parseInt(h.slice(i, i + 2), 16) / 255) ** 2.2), SUN = V.norm([-.55, .95, .5]);
-export function render(parts, mats, { ppu = 150, pitch = 38, w = 1.2, up = 1.35, down = .4, ss = 3, k = .018, zoom = 1, shadow: cast = 1 } = {}) {
+export function render(parts, mats, { ppu = 150, pitch = 38, w = 1.2, up = 1.35, down = .4, ss = 3, k = .007, zoom = 1, shadow: cast = 1 } = {}) {
   const W = Math.round(w * ppu), H = Math.round((up + down) * ppu), P = pitch * Math.PI / 180, cs = Math.cos(P), sn = Math.sin(P), F = parts.map(p => p.f), M = parts.map(p => { if (!mats[p.m]) throw new Error('no material ' + p.m); return mats[p.m]; }), C = M.map(m => hex(m.c)), n = F.length;
   // Shapes that were far away a moment ago can't be near yet, so they are skipped until the ray has travelled enough.
   let hit = 0, go = 0, lx = 0, ly = 0, lz = 0; const until = new Float64Array(n).fill(-1), dist = (x, y, z) => { go += Math.hypot(x - lx, y - ly, z - lz) * 1.25; lx = x; ly = y; lz = z; let d = 9; for (let i = 0; i < n; i++) { const lb = until[i] - go; if (lb > d + k) continue; const v = F[i](x, y, z), h = k - Math.abs(d - v); until[i] = go + v; if (v < d) { hit = i; d = h > 0 ? v - h * h / (4 * k) : v; } else if (h > 0) d -= h * h / (4 * k); } return d; };
@@ -27,8 +27,8 @@ export function render(parts, mats, { ppu = 150, pitch = 38, w = 1.2, up = 1.35,
     for (let i = 0; i < 90 && t < 8; i++) { const d = dist(x, y, z); if (d < .0012) { const m = hit, e = .003, nx = dist(x + e, y, z) - dist(x - e, y, z), ny = dist(x, y + e, z) - dist(x, y - e, z), nz = dist(x, y, z + e) - dist(x, y, z - e), l = Math.hypot(nx, ny, nz) || 1, N = [nx / l, ny / l, nz / l], q = M[m]; let c = C[m]; if (q.glow) return [c[0] * 1.7 + .08, c[1] * 1.7 + .06, c[2] * 1.5, 1]; if (q.tex) { const v = q.tex(x, y, z, N); c = [c[0] * v, c[1] * v, c[2] * v]; }
         let sh = 1; for (let s = .03, j = 0; j < 18 && s < 1.4; j++) { const v = dist(x + N[0] * .01 + SUN[0] * s, y + N[1] * .01 + SUN[1] * s, z + N[2] * .01 + SUN[2] * s); sh = Math.min(sh, 9 * v / s); if (sh < .01) { sh = 0; break; } s += clamp(v, .02, .15); }
         let ao = 0; for (let j = 1; j < 5; j++) { const s = .035 * j; ao += (s - Math.min(s, dist(x + N[0] * s, y + N[1] * s, z + N[2] * s), Math.max(0, y + N[1] * s))) / 2 ** j; } ao = clamp(1 - ao * 9, .25, 1);
-        const dif = Math.max(0, V.dot(N, SUN)) * sh, sky = .5 + .5 * N[1], bounce = Math.max(0, .5 - .5 * N[1]), h = V.norm([SUN[0], SUN[1] + sn, SUN[2] + cs]), sp = Math.max(0, V.dot(N, h)) ** (q.g ?? 46) * (q.s ?? .55) * (.25 + .75 * sh), rim = (1 - Math.max(0, N[1] * sn + N[2] * cs)) ** 3 * .16;
-        return [c[0] * (dif * 1.55 + sky * .42 * ao + bounce * .3 * ao) + sp + rim * .9 * ao, c[1] * (dif * 1.45 + sky * .44 * ao + bounce * .2 * ao) + sp * .97 + rim * ao, c[2] * (dif * 1.22 + sky * .56 * ao + bounce * .1 * ao) + sp * .88 + rim * ao, 1]; }
+        const dif = Math.max(0, V.dot(N, SUN)) * sh, sky = .5 + .5 * N[1], bounce = Math.max(0, .5 - .5 * N[1]), h = V.norm([SUN[0], SUN[1] + sn, SUN[2] + cs]), sp = Math.max(0, V.dot(N, h)) ** (q.g ?? 46) * (q.s ?? .1) * (.25 + .75 * sh), rim = (1 - Math.max(0, N[1] * sn + N[2] * cs)) ** 3 * .05;
+        return [c[0] * (dif * 1.62 + sky * .34 * ao + bounce * .12 * ao) + sp + rim * .9 * ao, c[1] * (dif * 1.5 + sky * .37 * ao + bounce * .1 * ao) + sp * .97 + rim * ao, c[2] * (dif * 1.26 + sky * .45 * ao + bounce * .06 * ao) + sp * .88 + rim * ao, 1]; }
       if (y < -.02) break; const s = Math.max(d * .92, .0012); x += D[0] * s; y += D[1] * s; z += D[2] * s; t += s; }
     return null; };
   const body = new Uint8Array(W * H * 4), tone = v => 255 * clamp(v / (v * .22 + .86), 0, 1) ** (1 / 2.2);

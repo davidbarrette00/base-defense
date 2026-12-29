@@ -14,7 +14,7 @@ export const CARDS = {
   officer: { n: 'Officer', men: 1, cost: 40, cd: 14, hp: 70, dmg: 14, every: .9, range: 2.6, acc: .7, spd: .66, aura: 2.3, shop: 60, w: 6, d: 'Men nearby shoot 40% faster and run 20% faster.', top: 'They also take 20% less damage.' },
   medic: { n: 'Medic', men: 1, cost: 40, cd: 13, hp: 40, dmg: 0, every: 1, range: 0, spd: .7, heal: 7, aura: 1.5, shop: 50, w: 6, d: 'Patches up the men around them, in the trench and out of it.', top: 'Heals twice as fast.' },
   engineer: { n: 'Engineer', men: 1, cost: 45, cd: 15, hp: 45, dmg: 9, every: 1.6, range: 2.6, acc: .5, spd: .68, lock: 1, shop: 55, w: 5, d: 'Lays wire and sandbags at your front trench, and cuts enemy wire in a charge.', top: 'Also puts down a mine.' },
-  tank: { n: 'Tank', men: 1, cost: 160, cd: 40, hp: 420, armor: 7, dmg: 30, every: 2.4, range: 3.8, rad: .7, spd: .3, big: 1, lock: 1, shop: 110, w: 3, d: 'Rolls over wire and shrugs off rifles. Grenades and fire hurt it.', top: 'Adds a machine gun.' },
+  tank: { n: 'Tank', men: 1, cost: 160, cd: 40, hp: 420, armor: 7, dmg: 30, every: 2.4, range: 3.8, rad: .7, spd: .3, big: 1, lock: 1, shop: 110, w: 3, d: 'Never stops in a trench. Crushes wire and shrugs off rifles, but grenades and fire hurt it.', top: 'Adds a machine gun.' },
   wire: { n: 'Barbed wire', work: 1, cost: 25, cd: 9, shop: 30, w: 7, d: 'Goes in front of your front trench. Slows and cuts attackers, not your own men.', top: 'Up to four rolls at each trench.' },
   bags: { n: 'Sandbags', work: 1, cost: 30, cd: 12, shop: 30, w: 6, d: 'Reinforces your front trench. Bullets hit your men there far less.', top: 'Holds against shells too.' },
 };

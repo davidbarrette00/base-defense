@@ -58,15 +58,17 @@ export function play(S, i) {
 }
 
 /* ---------- orders ---------- */
+// Your tanks take no orders: they never stop in a trench, locked or open, and never fall back
+const rolls = m => m.s > 0 && m.k === 'tank';
 const stays = m => X(m.k).set || m.k === 'medic' && 0;
 // Men who are holding a trench and would leave it on a charge order. Guns only move up into trenches that are already yours.
-const ready = (B, i, s) => { const n = ahead(B, i, s), safe = n >= 0 && B.lines[n].own === s; return n < 0 ? [] : B.men.filter(m => m.s === s && m.to === i && !m.ch && (safe || !stays(m)) && Math.abs(m.y - yOf(B, i)) < .5); };
+const ready = (B, i, s) => { const n = ahead(B, i, s), safe = n >= 0 && B.lines[n].own === s; return n < 0 ? [] : B.men.filter(m => m.s === s && m.to === i && !m.ch && !rolls(m) && (safe || !stays(m)) && Math.abs(m.y - yOf(B, i)) < .5); };
 export const waiting = (B, i = front(B, 1)) => ready(B, i, 1).length;
 // A locked trench is one your men run past. Those already holding it stay until they get a charge order.
 export function lock(S, i) { const L = S.b.lines[i]; if (S.phase !== 'fight' || !L || L.own < 0 || i >= S.b.lines.length - 1) return false; L.lock = !L.lock; ev(S, { k: 'lock', on: L.lock }); return true; }
-export const charging = (B, s = 1) => B.men.filter(m => m.s === s && m.ch).length;
+export const charging = (B, s = 1) => B.men.filter(m => m.s === s && m.ch && !rolls(m)).length;
 export function charge(S, s = 1, i = front(S.b, s)) { const B = S.b; if (S.phase !== 'fight') return 0; const n = ahead(B, i, s), go = ready(B, i, s); if (!go.length) return 0; const safe = B.lines[n].own === s; for (const m of go) { m.ch = safe ? 0 : 1; m.hold = null; m.to = n; m.tx = safe ? slot(S, s, n, X(m.k).big) : clamp(m.x + (rnd(S) - .5) * 1.4, .4, 8.6); m.wait = rnd(S) * .5; } ev(S, { k: safe ? 'muster' : s > 0 ? 'charge' : 'rushed', c: go.length }); return go.length; }
-export function fallBack(S) { const B = S.b; if (S.phase !== 'fight') return 0; const f = front(B, 1); let c = 0; for (const m of B.men) if (m.s === 1 && m.ch) { m.ch = 0; m.to = f; m.tx = slot(S, 1, f); c++; } if (c) ev(S, { k: 'back' }); return c; }
+export function fallBack(S) { const B = S.b; if (S.phase !== 'fight') return 0; const f = front(B, 1); let c = 0; for (const m of B.men) if (m.s === 1 && m.ch && !rolls(m)) { m.ch = 0; m.to = f; m.tx = slot(S, 1, f); c++; } if (c) ev(S, { k: 'back' }); return c; }
 
 /* ---------- fighting ---------- */
 const inTrench = (B, m) => !X(m.k).big && B.lines.findIndex(l => Math.abs(l.y - m.y) < .42);
@@ -98,8 +100,8 @@ export function step(S, dt = DT) {
     if (close && m.k !== 'bunker' && !x.big && m.k !== 'medic') { m.dir = Math.atan2(close.x - m.x, close.y - m.y); m.mel = 1; if ((m.cd -= dt * quick) <= 0) { m.cd = .75; m.kick = .2; hurt(S, close, 11 * pow * (m.s > 0 && has(S, 'drill') ? 2 : 1) * (m.k === 'assault' ? 1.35 : 1), 'blade', m.k); ev(S, { k: 'clash', x: (m.x + close.x) / 2, y: (m.y + close.y) / 2 }); } if (m.ch && Math.abs(dy) > .3) m.y += Math.sign(dy) * v * .25 * dt; continue; } m.mel = 0;
     // a charge ends when the trench is cleared
     if (m.ch && Math.abs(dy) < .3 && !x.big) { const rest = live.filter(e => e.s !== m.s && e.hp > 0 && e.k !== 'bunker' && Math.abs(e.y - ty) < .5), any = rest.sort((a, b) => Math.abs(a.x - m.x) - Math.abs(b.x - m.x))[0], bk = live.find(e => e.s !== m.s && e.hp > 0 && e.k === 'bunker' && Math.abs(e.y - ty) < .5); if (any || bk) { const t = any || bk; m.x += Math.sign(t.x - m.x) * v * dt; m.walk += v * dt * 11; m.dir = Math.atan2(t.x - m.x, 0); if (m.k !== 'flame' && m.k !== 'assault') continue; } else { take(S, m.to, m.s); if (S.phase !== 'fight') return; continue; } }
-    // your men stop in every trench they reach, except the locked ones
-    if (m.s > 0 && !m.ch && m.hold !== m.to && Math.abs(dy) < .14) { const n = m.to + 1, l = L[m.to]; if (l.lock && l.own > 0 && n <= end && (L[n].own > 0 || !stays(m))) { m.ch = L[n].own > 0 ? 0 : 1; m.to = n; m.tx = slot(S, 1, n, x.big); continue; } m.hold = m.to; }
+    // your men stop in every trench they reach, except the locked ones; tanks roll on
+    if (m.s > 0 && !m.ch && m.hold !== m.to && Math.abs(dy) < .14) { const n = m.to + 1, l = L[m.to]; if ((l.lock || rolls(m)) && l.own > 0 && n <= end && (L[n].own > 0 || !stays(m))) { m.ch = L[n].own > 0 ? 0 : 1; m.to = n; m.tx = slot(S, 1, n, x.big); continue; } m.hold = m.to; }
     // moving
     let going = !home || Math.abs(dx) > .15; if (m.wait > 0) { m.wait -= dt; going = false; } if (x.big && m.k !== 'bunker' && m.ch && foe && fd < 1.3) going = false; if (m.k === 'bunker') going = false;
     if (going) { const d = Math.hypot(dx * .5, dy) || .01, n = Math.min(v * dt, Math.hypot(dx, dy)); if (Math.abs(dy) > .12) { m.y += dy / d * n * .98; m.x += dx * .5 / d * n; } else m.x += Math.sign(dx) * n; m.dir = Math.atan2(dx * .5, dy); m.walk += n * 11; } else if (trench) m.dir = m.s > 0 ? Math.PI : 0; m.move = going; if (x.big && m.ch && Math.abs(dy) < .15) { if (L[m.to].own === m.s || !live.some(e => e.s !== m.s && e.hp > 0 && Math.abs(e.y - ty) < .5)) { take(S, m.to, m.s); if (S.phase !== 'fight') return; } }

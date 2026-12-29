@@ -7,7 +7,7 @@ export const LV = [0, 1, 1.35, 1.8]; // health and damage at level 1, 2, 3
 export const CARDS = {
   rifle: { n: 'Riflemen', men: 4, cost: 40, cd: 5, hp: 30, dmg: 9, every: 1.5, range: 3.5, acc: .6, spd: .62, shop: 45, w: 9, d: 'Four men with rifles. Good at holding, fine at charging.', top: 'Five men instead of four.' },
   assault: { n: 'Grenadiers', men: 3, cost: 45, cd: 7, hp: 40, dmg: 12, every: 1.1, range: 1.9, acc: .7, spd: .86, nade: { every: 4.2, dmg: 26, rad: .75, range: 2.3 }, shop: 50, w: 9, d: 'Fast. Their grenades clear a trench before they jump in.', top: 'Four men instead of three.' },
-  mg: { n: 'Machine gun', men: 1, cost: 55, cd: 12, hp: 95, dmg: 10, every: .17, range: 4.1, acc: .42, spd: .5, set: 1, shop: 60, w: 8, d: 'Mows down anyone crossing open ground. Stays in the trench when you attack.', top: 'Slows everyone it shoots at.' },
+  mg: { n: 'Machine gun', men: 1, cost: 55, cd: 12, hp: 95, dmg: 10, every: .17, range: 4.1, acc: .42, spd: .5, set: 1, shop: 60, w: 8, d: 'Mows down anyone crossing open ground. Stays behind as cover when you attack.', top: 'Slows everyone it shoots at.' },
   sniper: { n: 'Sniper', men: 1, cost: 45, cd: 10, hp: 36, dmg: 48, every: 2.3, range: 6.4, acc: .85, spd: .6, set: 1, pierce: .6, lock: 1, shop: 60, w: 6, d: 'Hits men in trenches from very far away, officers first.', top: 'Shoots 40% faster.' },
   mortar: { n: 'Mortar', men: 1, cost: 65, cd: 16, hp: 45, dmg: 38, every: 3.8, range: 7.6, min: 1.8, rad: 1.1, spd: .45, set: 1, lock: 1, shop: 75, w: 5, d: 'Drops shells into crowded trenches, one or two lines ahead.', top: 'Two shells at a time.' },
   flame: { n: 'Flamethrower', men: 1, cost: 60, cd: 13, hp: 95, dmg: 7, every: .2, range: 1.7, spd: .6, lock: 1, shop: 65, w: 5, d: 'Trenches are no protection against it. Needs help to get there.', top: 'Reaches much further.' },
@@ -29,7 +29,7 @@ export const SUPPORT = {
 // Bought once, for the rest of the campaign.
 export const STORES = { chest: { n: 'Extra supplies', shop: 40, w: 5, d: 'Start every battle with 30 more supplies.' }, rail: { n: 'Railway', shop: 60, w: 4, d: 'Supplies arrive 12% faster.' }, spirit: { n: 'Letters from home', shop: 70, w: 3, d: 'Gives back one lost morale.' } };
 export const info = k => CARDS[k] || SUPPORT[k] || STORES[k], FOE_NAME = { bunker: 'Bunker', landship: 'Landship' };
-export const FOE = { bunker: { n: 'Bunker', hp: 380, armor: 6, dmg: 6, every: .2, range: 4, acc: .42, spd: 0, set: 1, big: 1, d: 'A machine gun behind concrete. Shells, grenades and tanks crack it.' }, landship: { n: 'The Landship', hp: 640, armor: 7, dmg: 40, every: 2.6, range: 4, rad: .85, spd: .17, big: 1, d: 'A rolling fortress. Rifles barely scratch it.' } };
+export const FOE = { bunker: { n: 'Bunker', hp: 380, armor: 6, dmg: 6, every: .2, range: 4, acc: .42, spd: 0, set: 1, big: 1, d: 'A machine gun behind concrete. Shells, grenades and tanks crack it.' }, landship: { n: 'The Landship', hp: 520, armor: 7, dmg: 40, every: 2.6, range: 4, rad: .85, spd: .17, big: 1, d: 'A rolling fortress. Rifles barely scratch it.' } };
 
 export const PERKS = {
   drill: { n: 'Bayonet drill', d: 'Your men do twice the damage hand to hand.', i: 'rifle' },

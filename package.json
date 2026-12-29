@@ -1,0 +1,1 @@
+{"name":"base-defense","private":true,"type":"module","scripts":{"test":"node tools/build.mjs --check && node --test","build":"node tools/build.mjs","balance":"node tools/balance.mjs","bake":"node tools/bake.mjs","start":"npx http-server -c-1 ."}}

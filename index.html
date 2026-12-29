@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sandbox Siege</title>
+<meta name="claude:search" content="A base defense roguelike for phones, like a tower defense with toy soldiers. Buy riflemen, grenadiers, barbed wire, mines and sandbags between waves, throw Molotovs and grenades during them, pick perks, beat four toy bosses, and spend medals on permanent upgrades. 3D-looking green plastic soldiers in a sunny sandbox.">
+<meta name="description" content="Toy soldiers against everything else in the toy box. Buy, place, throw, and see how many waves your wall survives.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#6fae45">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Siege">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="scene" aria-label="The sandbox"></canvas>
+  <section id="title" hidden><h1>Sandbox<br>Siege</h1><nav id="menu"></nav></section>
+  <section id="game" hidden><header id="top"></header><div id="scout"></div><div id="call" aria-live="polite"></div><footer id="tray"></footer></section>
+  <section id="page" hidden></section>
+  <div id="sheet" hidden></div>
+</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -63,12 +63,14 @@ const rolls = m => m.s > 0 && m.k === 'tank';
 const stays = m => X(m.k).set || m.k === 'medic' && 0;
 // Men who are holding a trench and would leave it on a charge order. Guns only move up into trenches that are already yours.
 const ready = (B, i, s) => { const n = ahead(B, i, s), safe = n >= 0 && B.lines[n].own === s; return n < 0 ? [] : B.men.filter(m => m.s === s && m.to === i && !m.ch && !rolls(m) && (safe || !stays(m)) && Math.abs(m.y - yOf(B, i)) < .5); };
+// Men still running up to trench i, also those who have locked trenches to pass first. An order to leave it takes them along, or they would stop there and stay behind.
+const coming = (B, i) => { const n = ahead(B, i, 1), safe = n >= 0 && B.lines[n].own === 1, y = yOf(B, i); let j = i; while (j > 0 && B.lines[j - 1].lock) j--; return n < 0 ? [] : B.men.filter(m => m.s === 1 && !m.ch && !rolls(m) && (safe || !stays(m)) && (m.to === i ? Math.abs(m.y - y) >= .5 : m.to >= j && m.to < i && m.hold !== m.to)); };
 export const waiting = (B, i = front(B, 1)) => ready(B, i, 1).length;
 // A locked trench is one your men run past. Those already holding it stay until they get a charge order.
 export function lock(S, i) { const L = S.b.lines[i]; if (S.phase !== 'fight' || !L || L.own < 0 || i >= S.b.lines.length - 1) return false; L.lock = !L.lock; ev(S, { k: 'lock', on: L.lock }); return true; }
 export const charging = (B, s = 1) => B.men.filter(m => m.s === s && m.ch && !rolls(m)).length;
-export function charge(S, s = 1, i = front(S.b, s)) { const B = S.b; if (S.phase !== 'fight') return 0; const n = ahead(B, i, s), go = ready(B, i, s); if (!go.length) return 0; const safe = B.lines[n].own === s; for (const m of go) { m.ch = safe ? 0 : 1; m.hold = null; m.to = n; m.tx = safe ? slot(S, s, n, X(m.k).big) : clamp(m.x + (rnd(S) - .5) * 1.4, .4, 8.6); m.wait = rnd(S) * .5; } ev(S, { k: safe ? 'muster' : s > 0 ? 'charge' : 'rushed', c: go.length }); return go.length; }
-export function fallBack(S) { const B = S.b; if (S.phase !== 'fight') return 0; const f = front(B, 1); let c = 0; for (const m of B.men) if (m.s === 1 && m.ch && !rolls(m)) { m.ch = 0; m.to = f; m.tx = slot(S, 1, f); c++; } if (c) ev(S, { k: 'back' }); return c; }
+export function charge(S, s = 1, i = front(S.b, s)) { const B = S.b; if (S.phase !== 'fight') return 0; const n = ahead(B, i, s), go = ready(B, i, s); if (!go.length) return 0; const safe = B.lines[n].own === s, late = s > 0 ? coming(B, i) : []; go.push(...late); for (const m of go) { m.sent = n; m.ch = safe ? 0 : 1; m.hold = null; m.to = n; m.tx = safe ? slot(S, s, n, X(m.k).big) : clamp(m.x + (rnd(S) - .5) * 1.4, .4, 8.6); m.wait = late.includes(m) ? 0 : rnd(S) * .5; } ev(S, { k: safe ? 'muster' : s > 0 ? 'charge' : 'rushed', c: go.length }); return go.length; }
+export function fallBack(S) { const B = S.b; if (S.phase !== 'fight') return 0; const f = front(B, 1); let c = 0; for (const m of B.men) if (m.s === 1 && m.ch && !rolls(m)) { m.ch = m.sent = 0; m.to = f; m.tx = slot(S, 1, f); c++; } if (c) ev(S, { k: 'back' }); return c; }
 
 /* ---------- fighting ---------- */
 const inTrench = (B, m) => !X(m.k).big && B.lines.findIndex(l => Math.abs(l.y - m.y) < .42);
@@ -88,7 +90,10 @@ export function step(S, dt = DT) {
   general(S, dt); const F = { 1: front(B, 1), [-1]: front(B, -1) }, end = B.lines.length - 1, live = B.men;
   const officers = live.filter(m => m.k === 'officer'), medics = live.filter(m => m.k === 'medic');
   for (const m of live) { if (m.hp <= 0) continue; const x = X(m.k), L = B.lines; m.hurt = Math.max(0, m.hurt - dt); if (m.kick > 0) m.kick -= dt; if (m.slow > 0) m.slow -= dt; if (m.burn > 0) { m.burn -= dt; hurt(S, m, m.burnD * dt, 'fire', m.burnS); if (m.hp <= 0) continue; }
-    if (m.stun > 0) { m.stun -= dt; continue; } if (m.s < 0 && !m.ch && m.to > F[-1]) { m.to = F[m.s]; m.tx = slot(S, m.s, m.to, x.big); } if (!m.ch && (m.s > 0 ? m.to > F[1] : m.to < F[-1])) { F[m.s] = front(B, m.s); if (m.s > 0 ? m.to > F[1] : m.to < F[-1]) m.to = F[m.s]; }
+    if (m.stun > 0) { m.stun -= dt; continue; } if (m.s < 0 && !m.ch && m.to > F[-1]) { m.to = F[m.s]; m.tx = slot(S, m.s, m.to, x.big); } 
+    // the trench they were ordered to fell to the enemy on the way: they attack it instead of turning back
+    if (m.s > 0 && !m.ch && m.sent === m.to && m.to > F[1]) { F[1] = front(B, 1); if (m.to === F[1] + 1 && !stays(m)) m.ch = 1; }
+    if (!m.ch && (m.s > 0 ? m.to > F[1] : m.to < F[-1])) { F[m.s] = front(B, m.s); if (m.s > 0 ? m.to > F[1] : m.to < F[-1]) m.to = F[m.s]; }
     m.led = 0; for (const o of officers) if (o.s === m.s && o !== m && o.hp > 0 && dist(o.x, o.y, m.x, m.y) < D.CARDS.officer.aura) m.led = Math.max(m.led, o.lv); let v = m.spd * (m.led ? 1.2 : 1) * (m.ch && m.s > 0 && has(S, 'storm') ? 1.2 : 1) * (m.slow > 0 ? .6 : 1), pow = m.dm * (m.s > 0 && has(S, 'grit') && F[1] < 2 && !m.ch ? 1.4 : 1), quick = (m.led ? 1.4 : 1);
     // barbed wire belongs to the trench behind it
     for (const l of L) if (l.wire > 0 && l.own && l.own !== m.s && Math.abs(m.y - (l.y - l.own * .8)) < .32) { if (x.big) { l.wire = 0; ev(S, { k: 'rip', y: l.y }); } else if (m.k === 'engineer') { v *= .7; if (rnd(S) < dt * .9) { l.wire = Math.max(0, l.wire - 1); ev(S, { k: 'rip', y: l.y }); } } else { v *= [1, .46, .36, .29, .24][l.wire]; hurt(S, m, 2.2 * l.wire * (l.own > 0 && has(S, 'barbs') ? 3 : 1) * dt * (l.own < 0 ? B.m : 1), 'wire', 'wire'); } } if (m.hp <= 0) continue;
@@ -101,7 +106,7 @@ export function step(S, dt = DT) {
     // a charge ends when the trench is cleared
     if (m.ch && Math.abs(dy) < .3 && !x.big) { const rest = live.filter(e => e.s !== m.s && e.hp > 0 && e.k !== 'bunker' && Math.abs(e.y - ty) < .5), any = rest.sort((a, b) => Math.abs(a.x - m.x) - Math.abs(b.x - m.x))[0], bk = live.find(e => e.s !== m.s && e.hp > 0 && e.k === 'bunker' && Math.abs(e.y - ty) < .5); if (any || bk) { const t = any || bk; m.x += Math.sign(t.x - m.x) * v * dt; m.walk += v * dt * 11; m.dir = Math.atan2(t.x - m.x, 0); if (m.k !== 'flame' && m.k !== 'assault') continue; } else { take(S, m.to, m.s); if (S.phase !== 'fight') return; continue; } }
     // your men stop in every trench they reach, except the locked ones; tanks roll on
-    if (m.s > 0 && !m.ch && m.hold !== m.to && Math.abs(dy) < .14) { const n = m.to + 1, l = L[m.to]; if ((l.lock || rolls(m)) && l.own > 0 && n <= end && (L[n].own > 0 || !stays(m))) { m.ch = L[n].own > 0 ? 0 : 1; m.to = n; m.tx = slot(S, 1, n, x.big); continue; } m.hold = m.to; }
+    if (m.s > 0 && !m.ch && m.hold !== m.to && Math.abs(dy) < .14) { const n = m.to + 1, l = L[m.to]; if ((l.lock || rolls(m)) && l.own > 0 && n <= end && (L[n].own > 0 || !stays(m))) { m.ch = L[n].own > 0 ? 0 : 1; m.to = n; m.tx = slot(S, 1, n, x.big); continue; } m.hold = m.to; m.sent = 0; }
     // moving
     let going = !home || Math.abs(dx) > .15; if (m.wait > 0) { m.wait -= dt; going = false; } if (x.big && m.k !== 'bunker' && m.ch && foe && fd < 1.3) going = false; if (m.k === 'bunker') going = false;
     if (going) { const d = Math.hypot(dx * .5, dy) || .01, n = Math.min(v * dt, Math.hypot(dx, dy)); if (Math.abs(dy) > .12) { m.y += dy / d * n * .98; m.x += dx * .5 / d * n; } else m.x += Math.sign(dx) * n; m.dir = Math.atan2(dx * .5, dy); m.walk += n * 11; } else if (trench) m.dir = m.s > 0 ? Math.PI : 0; m.move = going; if (x.big && m.ch && Math.abs(dy) < .15) { if (L[m.to].own === m.s || !live.some(e => e.s !== m.s && e.hp > 0 && Math.abs(e.y - ty) < .5)) { take(S, m.to, m.s); if (S.phase !== 'fight') return; } }

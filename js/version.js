@@ -1,2 +1,2 @@
 // Raise RELEASE with every push that goes live. The main menu shows it.
-export const RELEASE = 6;
+export const RELEASE = 7;
